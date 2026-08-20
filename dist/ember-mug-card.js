@@ -626,15 +626,15 @@ class e{constructor(){this.temperature=0,this.targetTemperature=0,this.batteryLe
           <!-- Temperature Display matched to control panel size -->
           <text 
             class="temperature-text" 
-            x="47" 
+            x="45" 
             y="60" 
-            font-size="${Math.min(Math.max(14,14*o),18)}"
+            font-size="${Math.min(Math.max(14,14*o),16)}"
           >
             ${a>0?`${Math.round(a)}°${r}`:""}
           </text>
         </svg>
       </div>
-    `}});const h=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),{html:d,css:u}=h.prototype;customElements.define("ember-mug-controls",class extends h{static get properties(){return{hass:{type:Object},config:{type:Object},state:{type:Object},entities:{type:Object},layout:{type:String},visualPresent:{type:Boolean}}}constructor(){super(),this.hass={},this.config={},this.state={},this.entities={},this.layout="default",this.visualPresent=!1,this._colorPickerActive=!1,this._dropdownActive=!1}connectedCallback(){super.connectedCallback(),this.layout&&this.setAttribute("layout",this.layout),this.visualPresent?this.setAttribute("visual-present",""):this.removeAttribute("visual-present")}disconnectedCallback(){super.disconnectedCallback()}updated(e){e.has("layout")&&this.layout&&this.setAttribute("layout",this.layout),e.has("visualPresent")&&(this.visualPresent?this.setAttribute("visual-present",""):this.removeAttribute("visual-present"))}_handleTempControlToggle(){this.dispatchEvent(new CustomEvent("temp-control-toggle"))}_updateLocalTempValue(e){const t=parseFloat(e.target.value),i=this.shadowRoot.querySelector(".target-temp-value");i&&(i.textContent=`${Math.round(t)}°${this._getTemperatureUnit()}`);const s=this.shadowRoot.querySelector(".value-text");s&&(s.textContent=`${Math.round(t)}°${this._getTemperatureUnit()}`),this.state&&"function"==typeof this.state.setPendingTargetTemp&&this.state.setPendingTargetTemp(t),this.dispatchEvent(new CustomEvent("temp-slider-move",{detail:{value:t},bubbles:!0,composed:!0}))}_handleTargetTempChange(e){const t=parseFloat(e.target.value);this.dispatchEvent(new CustomEvent("target-temp-change",{detail:{value:t}}))}_handleColorPickerFocus(){this._colorPickerActive=!0}_handleLedColorChange(e){e.stopPropagation(),this._colorPickerActive=!1;const t=e.target.value;this.dispatchEvent(new CustomEvent("led-color-change",{detail:{value:t}}))}_handleDropdownOpen(e){e.stopPropagation(),this._dropdownActive=!0,setTimeout((()=>{const t=e.currentTarget,i=this.shadowRoot.querySelector("mwc-menu");i&&(i.style.position="fixed",i.style.zIndex="999",i.anchor=t,i.corner="BOTTOM_START")}),50)}_handleDropdownClosed(e){setTimeout((()=>{this._dropdownActive=!1}),100)}_handlePresetSelect(e){const t=e.target.value;""!==t&&"none"!==t&&(this.state.presetOptions?.includes(t)?this.dispatchEvent(new CustomEvent("preset-select",{detail:{value:t}})):console.warn(`Selected preset "${t}" is not in available options:`,this.state.presetOptions))}_getTemperatureUnit(){return this.state.temperatureUnit||"C"}_renderMinimalControls(){const{config:e,state:t,entities:i}=this,s=this._getTemperatureUnit();return d`
+    `}});const h=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),{html:d,css:u}=h.prototype;customElements.define("ember-mug-controls",class extends h{static get properties(){return{hass:{type:Object},config:{type:Object},state:{type:Object},entities:{type:Object},layout:{type:String},visualPresent:{type:Boolean}}}constructor(){super(),this.hass={},this.config={},this.state={},this.entities={},this.layout="default",this.visualPresent=!1,this._colorPickerActive=!1,this._dropdownActive=!1}connectedCallback(){super.connectedCallback(),this.layout&&this.setAttribute("layout",this.layout),this.visualPresent?this.setAttribute("visual-present",""):this.removeAttribute("visual-present"),customElements.get("ha-select")||customElements.whenDefined("ha-select").then((()=>this.requestUpdate()))}disconnectedCallback(){super.disconnectedCallback()}updated(e){e.has("layout")&&this.layout&&this.setAttribute("layout",this.layout),e.has("visualPresent")&&(this.visualPresent?this.setAttribute("visual-present",""):this.removeAttribute("visual-present"))}_handleTempControlToggle(){this.dispatchEvent(new CustomEvent("temp-control-toggle"))}_updateLocalTempValue(e){const t=parseFloat(e.target.value),i=this.shadowRoot.querySelector(".target-temp-value");i&&(i.textContent=`${Math.round(t)}°${this._getTemperatureUnit()}`);const s=this.shadowRoot.querySelector(".value-text");s&&(s.textContent=`${Math.round(t)}°${this._getTemperatureUnit()}`),this.state&&"function"==typeof this.state.setPendingTargetTemp&&this.state.setPendingTargetTemp(t),this.dispatchEvent(new CustomEvent("temp-slider-move",{detail:{value:t},bubbles:!0,composed:!0}))}_handleTargetTempChange(e){const t=parseFloat(e.target.value);this.dispatchEvent(new CustomEvent("target-temp-change",{detail:{value:t}}))}_handleColorPickerFocus(){this._colorPickerActive=!0}_handleLedColorChange(e){e.stopPropagation(),this._colorPickerActive=!1;const t=e.target.value;this.dispatchEvent(new CustomEvent("led-color-change",{detail:{value:t}}))}_handleDropdownOpen(e){e.stopPropagation(),this._dropdownActive=!0,setTimeout((()=>{const t=e.currentTarget,i=this.shadowRoot.querySelector("mwc-menu");i&&(i.style.position="fixed",i.style.zIndex="999",i.anchor=t,i.corner="BOTTOM_START")}),50)}_handleDropdownClosed(e){setTimeout((()=>{this._dropdownActive=!1}),100)}get _haSelectUsesOptions(){const e=customElements.get("ha-select");return!!e&&"options"in e.prototype}_handlePresetSelect(e){const t=e.detail?.value??e.target?.value;""!==t&&"none"!==t&&(this.state.presetOptions?.includes(t)?this.dispatchEvent(new CustomEvent("preset-select",{detail:{value:t}})):console.warn(`Selected preset "${t}" is not in available options:`,this.state.presetOptions))}_getTemperatureUnit(){return this.state.temperatureUnit||"C"}_renderMinimalControls(){const{config:e,state:t,entities:i}=this,s=this._getTemperatureUnit();return d`
       <div class="control-row">
         ${e.show_current_temp?d`
           <ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>
@@ -742,6 +742,7 @@ class e{constructor(){this.temperature=0,this.targetTemperature=0,this.batteryLe
           </span>
           <ha-select
             .value="${t.temperaturePreset}"
+            .options="${this._haSelectUsesOptions?t.presetOptions.map((e=>({value:e,label:e.replace("-"," ")}))):void 0}"
             fixedMenuPosition
             naturalMenuWidth
             aria-label="Temperature preset"
@@ -749,12 +750,14 @@ class e{constructor(){this.temperature=0,this.targetTemperature=0,this.batteryLe
             @closed="${this._handleDropdownClosed}"
             @selected="${this._handlePresetSelect}"
           >
-            <mwc-list-item value="none" selected disabled style="display:none;"></mwc-list-item>
-            ${t.presetOptions.map((e=>d`
-              <mwc-list-item .value="${e}">
-                ${e.replace("-"," ")}
-              </mwc-list-item>
-            `))}
+            ${this._haSelectUsesOptions?"":d`
+              <mwc-list-item value="none" selected disabled style="display:none;"></mwc-list-item>
+              ${t.presetOptions.map((e=>d`
+                <mwc-list-item .value="${e}">
+                  ${e.replace("-"," ")}
+                </mwc-list-item>
+              `))}
+            `}
           </ha-select>
         </div>
       `:""}
