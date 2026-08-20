@@ -53,6 +53,13 @@ export class EmberMugControls extends LitElement {
     } else {
       this.removeAttribute('visual-present');
     }
+
+    // The preset dropdown is rendered differently depending on which ha-select
+    // API the running frontend ships. If ha-select has not been registered yet
+    // we would guess wrong, so re-render once it is available.
+    if (!customElements.get('ha-select')) {
+      customElements.whenDefined('ha-select').then(() => this.requestUpdate());
+    }
   }
 
   /**
@@ -204,12 +211,30 @@ export class EmberMugControls extends LitElement {
   }
 
   /**
+   * Whether the running frontend's ha-select takes its items from the `options`
+   * property (HA 2026.3+) rather than from slotted `<mwc-list-item>` children.
+   *
+   * The modern element still renders slotted children through a compatibility
+   * slot, so the legacy markup looks correct while being inert - clicking an
+   * item fires nothing and the preset never changes.
+   * @private
+   * @returns {boolean}
+   */
+  get _haSelectUsesOptions() {
+    const haSelect = customElements.get('ha-select');
+    return !!haSelect && 'options' in haSelect.prototype;
+  }
+
+  /**
    * Handle temperature preset selection
    * @private
    * @param {Event} e - Select event
    */
   _handlePresetSelect(e) {
-    const value = e.target.value;
+    // HA 2026.3 rebuilt ha-select on top of ha-dropdown: it reports the chosen
+    // option as `detail.value` and no longer updates its own `value` property.
+    // Older mwc-based builds only expose the new value via `target.value`.
+    const value = e.detail?.value ?? e.target?.value;
 
     // Validate selection before dispatching
     if (value === "" || value === "none") return;
@@ -363,6 +388,12 @@ export class EmberMugControls extends LitElement {
           </span>
           <ha-select
             .value="${state.temperaturePreset}"
+            .options="${this._haSelectUsesOptions
+              ? state.presetOptions.map(option => ({
+                value: option,
+                label: option.replace('-', ' ')
+              }))
+              : undefined}"
             fixedMenuPosition
             naturalMenuWidth
             aria-label="Temperature preset"
@@ -370,12 +401,14 @@ export class EmberMugControls extends LitElement {
             @closed="${this._handleDropdownClosed}"
             @selected="${this._handlePresetSelect}"
           >
-            <mwc-list-item value="none" selected disabled style="display:none;"></mwc-list-item>
-            ${state.presetOptions.map(option => html`
-              <mwc-list-item .value="${option}">
-                ${option.replace('-', ' ')}
-              </mwc-list-item>
-            `)}
+            ${this._haSelectUsesOptions ? '' : html`
+              <mwc-list-item value="none" selected disabled style="display:none;"></mwc-list-item>
+              ${state.presetOptions.map(option => html`
+                <mwc-list-item .value="${option}">
+                  ${option.replace('-', ' ')}
+                </mwc-list-item>
+              `)}
+            `}
           </ha-select>
         </div>
       ` : ''}
